@@ -1,25 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './App.css';
+import { AdminPanel, getStoredMenu } from './AdminPanel';
 
 const restaurantInfo = {
-  name: 'TILAK RESTAURANT',
+  name: 'ZAICA RESTAURANT',
   cuisine: 'South Indian, North Indian, Chinese',
   rating: '4.2',
   address: 'Block No. 1729, Khata No. 917, Panchot Bypass Circle, Mehsana Locality, Mehsana, Gujarat, India',
   address2: 'Near D-Mart Circle, Panchot Bypass Circle, Mehsana 384001',
   phone: '+91 99791 71336'
 };
-
-const menuItems = [
-  { id: 1, name: 'Masala Dosa', category: 'South Indian', price: '₹120', image: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=600&h=400&fit=crop' },
-  { id: 2, name: 'Idli Sambar', category: 'South Indian', price: '₹80', image: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&h=400&fit=crop' },
-  { id: 3, name: 'Chicken Biryani', category: 'North Indian', price: '₹280', image: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&h=400&fit=crop' },
-  { id: 4, name: 'Paneer Butter Masala', category: 'North Indian', price: '₹220', image: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&h=400&fit=crop' },
-  { id: 5, name: 'Fried Rice', category: 'Chinese', price: '₹180', image: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600&h=400&fit=crop' },
-  { id: 6, name: 'Manchurian', category: 'Chinese', price: '₹160', image: 'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=600&h=400&fit=crop' },
-  { id: 7, name: 'Masala Chai', category: 'Beverages', price: '₹40', image: 'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=600&h=400&fit=crop' },
-  { id: 8, name: 'Fresh Lime Soda', category: 'Beverages', price: '₹60', image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600&h=400&fit=crop' },
-];
 
 const categories = ['All', 'South Indian', 'North Indian', 'Chinese', 'Beverages'];
 
@@ -50,7 +40,7 @@ function FadeIn({ children, delay = 0 }) {
   );
 }
 
-function Navbar({ theme, toggleTheme }) {
+function Navbar({ theme, toggleTheme, onAdminClick }) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -65,7 +55,7 @@ function Navbar({ theme, toggleTheme }) {
   return (
     <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
       <div className="nav-container">
-        <div className="nav-logo">TILAK</div>
+        <div className="nav-logo">ZAICA</div>
         <div className={`menu-icon ${isOpen ? 'active' : ''}`} onClick={() => setIsOpen(!isOpen)}>
           <span className="bar"></span>
           <span className="bar"></span>
@@ -82,6 +72,11 @@ function Navbar({ theme, toggleTheme }) {
               {theme === 'dark' ? '☀️' : '🌙'}
             </button>
           </li>
+          <li>
+            <button className="admin-link" onClick={() => { closeMenu(); onAdminClick(); }} aria-label="Admin Panel">
+              ⚙️ Admin
+            </button>
+          </li>
         </ul>
       </div>
     </nav>
@@ -93,7 +88,7 @@ function Hero() {
     <section id="home" className="hero">
       <div className="hero-content">
         <span className="hero-overline">Welcome to</span>
-        <h1>TILAK</h1>
+        <h1>ZAICA</h1>
         <p className="hero-subtitle">A refined dining experience of South Indian, North Indian & Chinese cuisine</p>
         <a href="#menu" className="hero-btn">Discover Menu</a>
       </div>
@@ -101,12 +96,12 @@ function Hero() {
   );
 }
 
-function Menu() {
+function Menu({ menuItems }) {
   const [activeCategory, setActiveCategory] = useState('All');
 
   const filteredItems = activeCategory === 'All' 
-    ? menuItems 
-    : menuItems.filter(item => item.category === activeCategory);
+    ? menuItems.filter(item => item.available)
+    : menuItems.filter(item => item.category === activeCategory && item.available);
 
   return (
     <section id="menu" className="menu-section">
@@ -341,7 +336,7 @@ function Footer() {
   return (
     <footer className="footer">
       <FadeIn>
-        <div className="footer-logo">TILAK</div>
+        <div className="footer-logo">ZAICA</div>
       </FadeIn>
       <FadeIn delay={100}>
         <div className="footer-divider"></div>
@@ -357,7 +352,7 @@ function Footer() {
         </div>
       </FadeIn>
       <FadeIn delay={300}>
-        <p className="copyright">© 2024 TILAK RESTAURANT. All rights reserved.</p>
+        <p className="copyright">© 2024 ZAICA RESTAURANT. All rights reserved.</p>
       </FadeIn>
     </footer>
   );
@@ -365,20 +360,31 @@ function Footer() {
 
 function App() {
   const [theme, setTheme] = useState('dark');
+  const [menuItems, setMenuItems] = useState(() => getStoredMenu());
+  const [showAdmin, setShowAdmin] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
+  useEffect(() => {
+    const storedMenu = getStoredMenu();
+    setMenuItems(storedMenu);
+  }, [showAdmin]);
+
   const toggleTheme = () => {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
   };
 
+  if (showAdmin) {
+    return <AdminPanel onLogout={() => setShowAdmin(false)} />;
+  }
+
   return (
     <div className="App">
-      <Navbar theme={theme} toggleTheme={toggleTheme} />
+      <Navbar theme={theme} toggleTheme={toggleTheme} onAdminClick={() => setShowAdmin(true)} />
       <Hero />
-      <Menu />
+      <Menu menuItems={menuItems} />
       <About />
       <Hours />
       <Contact />
