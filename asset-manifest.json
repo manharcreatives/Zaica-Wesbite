@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/Zaica-Wesbite/static/css/main.a4cfdbeb.css",
+    "main.js": "/Zaica-Wesbite/static/js/main.2cd9685c.js",
+    "index.html": "/Zaica-Wesbite/index.html",
+    "main.a4cfdbeb.css.map": "/Zaica-Wesbite/static/css/main.a4cfdbeb.css.map",
+    "main.2cd9685c.js.map": "/Zaica-Wesbite/static/js/main.2cd9685c.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.a4cfdbeb.css",
+    "static/js/main.2cd9685c.js"
+  ]
+}
